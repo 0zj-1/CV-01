@@ -1,7 +1,11 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import type { CoverCrop, Project, ProjectTranslation } from '../content/projects/types';
+import { hasDetail, validateBlocks } from './blocks';
+import { getCategories } from './category-store';
+import { categories, initialCategoryOrder, inCategory, isCategory, type CategoryOrder } from './categories';
+import { isMediaPath, mediaKind, type MediaKind } from './media';
 
-export type ManagedProject = Project & { published: boolean; placement: 'selected' | 'more'; order: number };
+export type ManagedProject = Project & { published: boolean; placement: 'selected' | 'more'; order: number; categoryOrder: CategoryOrder };
 export type Store = D1Database;
 
 const defaultCoverCrop: CoverCrop = {
@@ -22,9 +26,18 @@ export async function seedProjects(db: Store, projects: Project[]) {
   ]);
 }
 
-export async function listProjects(db: Store, publicOnly = false): Promise<ManagedProject[]> {
+export async function listProjects(db: Store, publicOnly = false, definitions?: typeof categories): Promise<ManagedProject[]> {
+  const groups = definitions ?? await getCategories(db);
   const { results } = await db.prepare('SELECT id,body FROM projects').all<{id:number;body:string}>();
-  return results.map(row => ({ ...JSON.parse(row.body), id: row.id } as ManagedProject))
+  return results.map(row => {
+    const project = JSON.parse(row.body) as ManagedProject;
+    project.id = row.id;
+    project.categoryOrder ??= initialCategoryOrder(project.slug);
+    for (const id of Object.keys(project.categoryOrder)) {
+      if (!isCategory(id, groups)) delete project.categoryOrder[id];
+    }
+    return project;
+  })
     .filter(project => !publicOnly || project.published)
     .sort((a, b) => a.order - b.order || a.id - b.id);
 }
@@ -36,7 +49,7 @@ const text = (value: unknown, max: number, required = false) => {
 
 function media(value: unknown): string {
   const result = text(value, 500);
-  if (result && (!/^\/(projects|uploads|images|video)\/[a-zA-Z0-9_./-]+$/.test(result) || result.includes('..'))) throw new Error('素材路徑不正確');
+  if (result && !isMediaPath(result)) throw new Error('素材路徑不正確');
   return result;
 }
 
@@ -73,12 +86,24 @@ function validateTranslations(value: unknown): Project['translations'] {
   return { 'zh-Hant': result };
 }
 
-export function validateProject(value: unknown): ManagedProject {
+function validateCategoryOrder(value: unknown, groups: typeof categories): CategoryOrder {
+  if (value === undefined) return {};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('作品分類格式不正確');
+  const result: CategoryOrder = {};
+  for (const [id, rank] of Object.entries(value)) {
+    if (!isCategory(id, groups) || !Number.isSafeInteger(rank) || rank < 0) throw Error('作品分類或排序不正確');
+    result[id] = rank;
+  }
+  return result;
+}
+
+export function validateProject(value: unknown, groups = categories): ManagedProject {
   if (!value || typeof value !== 'object') throw new Error('作品資料不正確');
   const project = value as Record<string, unknown>;
   const slug = text(project.slug, 80, true);
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error('網址只可使用小寫英文、數字及連字號');
-  if (project.placement !== 'selected' && project.placement !== 'more') throw new Error('請選擇首頁分區');
+  const format = project.cardFormat;
+  if (format !== undefined && format !== 'original' && format !== 'landscape' && format !== 'portrait' && format !== 'square') throw Error('請選擇有效的畫布比例');
   if (typeof project.published !== 'boolean' || !Number.isInteger(project.order) || Number(project.order) < 0 || Number(project.order) > 10000) throw new Error('發布狀態或排序不正確');
   if (!project.detail || typeof project.detail !== 'object') throw new Error('缺少詳情');
 
@@ -88,25 +113,35 @@ export function validateProject(value: unknown): ManagedProject {
     normal: cropState(crop.normal, defaultCoverCrop.normal),
     hover: cropState(crop.hover, defaultCoverCrop.hover),
   };
-  const array = (entry: unknown) => {
+  const array = (entry: unknown, kind: MediaKind) => {
     if (!Array.isArray(entry) || entry.length > 50) throw new Error('最多 50 個素材');
-    return entry.map(media).filter(Boolean);
+    const files = entry.map(media).filter(Boolean);
+    if (files.some(src => mediaKind(src) !== kind)) throw Error('素材類型與分類不符');
+    return files;
   };
 
+  const blocks = validateBlocks(project.blocks);
+  if (project.published && blocks && !hasDetail(blocks)) throw Error('詳情頁缺少內容');
+  const images = array(project.images, 'image');
+  const cover = media(project.cover);
+  if (cover && mediaKind(cover) !== 'image') throw Error('畫布封面必須是圖片');
+  if (project.published && !cover && (format || !images.length)) throw Error('請先選擇畫布封面再發布');
   return {
     id: Number.isInteger(project.id) && Number(project.id) > 0 ? Number(project.id) : 0,
     slug,
     translations: validateTranslations(project.translations),
     title: text(project.title, 160, true),
     description: text(project.description, 1000),
-    cover: media(project.cover),
+    cover, cardFormat: format,
     coverAlt: text(project.coverAlt, 300),
     pdf: media(project.pdf ?? ''),
     coverCrop,
     featuredMedia: media(project.featuredMedia ?? ''),
     morePreviewMedia: media(project.morePreviewMedia ?? ''),
-    images: array(project.images),
-    videos: array(project.videos),
+    images,
+    videos: array(project.videos, 'video'),
+    documents: array(project.documents ?? [], 'pdf'),
+    blocks,
     placeholderNumber: text(project.placeholderNumber, 20),
     placeholderLabel: text(project.placeholderLabel, 100),
     detail: {
@@ -116,14 +151,29 @@ export function validateProject(value: unknown): ManagedProject {
       introduction: text(detail.introduction, 10000),
       approach: text(detail.approach, 10000),
     },
-    placement: project.placement,
+    placement: project.placement === 'selected' ? 'selected' : 'more',
     published: project.published,
     order: Number(project.order),
+    categoryOrder: validateCategoryOrder(project.categoryOrder, groups),
   };
 }
 
 export async function saveProject(db: Store, value: unknown) {
-  const project = validateProject(value);
+  const groups = await getCategories(db);
+  const project = validateProject(value, groups);
+  // A content edit only changes membership. Keep existing ranks, including
+  // reorders made since the editor opened, and append newly selected items.
+  const projects = await listProjects(db, false, groups);
+  const previous = projects.find(p => p.id === project.id);
+  if (previous) {
+    project.order = previous.order;
+    if (!Object.hasOwn(value as object, 'categoryOrder')) project.categoryOrder = previous.categoryOrder;
+  }
+  for (const { id } of groups) {
+    if (project.categoryOrder[id] === undefined) continue;
+    project.categoryOrder[id] = previous?.categoryOrder[id] ??
+      (Math.max(-1, ...projects.map(p => p.categoryOrder[id] ?? -1)) + 1);
+  }
   if (project.id) {
     const result = await db.prepare('UPDATE projects SET slug=?,body=? WHERE id=?').bind(project.slug, JSON.stringify(project), project.id).run();
     if (!result.meta.changes) throw new Error('找不到作品');
@@ -132,6 +182,31 @@ export async function saveProject(db: Store, value: unknown) {
     project.id = Number(result.meta.last_row_id);
   }
   return project;
+}
+
+// 只更新排序，不觸碰作品其他內容，避免覆蓋正在編輯的資料。
+export async function reorderProjects(db: Store, value: unknown, category?: unknown) {
+  if (!Array.isArray(value) || value.length > 500) throw new Error('排序資料不正確');
+  const items = value.map(item => {
+    const { id, order } = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+    if (!Number.isInteger(id) || Number(id) <= 0 || !Number.isInteger(order) || Number(order) < 0 || Number(order) > 10000) throw new Error('排序資料不正確');
+    return { id: Number(id), order: Number(order) };
+  });
+  if (category !== undefined) {
+    const groups = await getCategories(db);
+    if (!isCategory(category, groups)) throw Error('找不到作品分類');
+    const members = inCategory(await listProjects(db, false, groups), category);
+    const ranks = new Map(items.map(item => [item.id, item.order]));
+    if (items.length !== members.length || members.some(p => !ranks.has(p.id)) ||
+        new Set(ranks.values()).size !== items.length) throw Error('分類順序不完整，請重新載入');
+    // Materialise legacy defaults once, then only change the requested rank.
+    const update = db.prepare("UPDATE projects SET body=json_set(json_insert(body,'$.categoryOrder',json(?)),?,?) WHERE id=?");
+    if (members.length) await db.batch(members.map(p => update.bind(
+      JSON.stringify(p.categoryOrder), '$.categoryOrder."' + category + '"', ranks.get(p.id), p.id,
+    )));
+    return;
+  }
+  if (items.length) await db.batch(items.map(item => db.prepare("UPDATE projects SET body=json_set(body,'$.order',?) WHERE id=?").bind(item.order, item.id)));
 }
 
 export function createAdminCredentials(email: string, password: string) {

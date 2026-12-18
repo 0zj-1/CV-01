@@ -12,10 +12,8 @@ import { coverTexture } from './cover-texture';
 // `npm --prefix hero-scene run build:embed`
 // from the repository root after `npm --prefix hero-scene ci`.
 //
-// The iframe shares this page's main thread, so its WebGL start-up (shader
-// compiles, model parsing) would stutter the opening animation. With `wait`
-// it only downloads, reports `hero:ready`, and starts on `hero:start`, which
-// is sent once the opening has finished.
+// With `wait`, the iframe reports `hero:ready` before starting WebGL.
+// Send its cover layout and start it as soon as it is ready.
 export default function HeroGeometry() {
  const locale = useLocale();
  const hero = useRef<HTMLElement>(null);
@@ -90,11 +88,9 @@ export default function HeroGeometry() {
   };
  }, []);
  useEffect(() => {
-  let ready = false;
-  let openingDone = !document.querySelector('[data-opening="active"]');
   let sent = false;
   const start = () => {
-   if (sent || !ready || !openingDone) return;
+   if (sent) return;
    sent = true;
    frame.current?.contentWindow?.postMessage('hero:start', location.origin);
   };
@@ -107,18 +103,11 @@ export default function HeroGeometry() {
    if (event.data !== 'hero:ready') return;
    frame.current?.contentWindow?.postMessage(cover.current, location.origin);
    frame.current?.contentWindow?.postMessage({ type: 'hero:cover-opacity', opacity: coverOpacity.current }, location.origin);
-   ready = true;
-   // The hero repeats `hero:ready`; re-check here in case the opening ended
-   // before this effect could hear its event.
-   openingDone ||= !document.querySelector('[data-opening="active"]');
    start();
   };
-  const onOpening = () => { openingDone = true; start(); };
   window.addEventListener('message', onMessage);
-  window.addEventListener('opening:complete', onOpening);
   return () => {
    window.removeEventListener('message', onMessage);
-   window.removeEventListener('opening:complete', onOpening);
   };
  }, []);
  return <section ref={hero} className={styles.hero} data-hero data-language={locale} aria-label={locale === 'en' ? 'Portfolio cover' : '作品集封面'}>

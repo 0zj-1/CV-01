@@ -92,3 +92,22 @@ No actionable P0/P1/P2 findings remain within the approved scope.
 - Live browser checks confirmed hero rendering acknowledgement, the matching embedded script, fixed PORTFOLIO title, transparent/borderless/square language switch, and EN/繁中 copy changes. `/works/project-02` opens and changes its introduction, approach and navigation copy correctly in both languages.
 - Existing D1 and R2 bindings are retained; deployment does not import local placeholder data. Production continues to show Celestial Delights and the existing published projects. No database migrations or writes were performed for this release.
 - Production screenshot: `docs/hero-cover-verification/deployed-homepage.png`. Complete scene source, lockfile, models, rebuild command and verification history are included for GitHub synchronization on `codex/cloudflare-workers`. Local `.claude` launcher configuration is excluded.
+# 2026-10-11：繁中頁尾排版
+
+- 後續正式部署成功，版本 `1f16509c-fad5-4195-8b93-90dde570cb5f`。正式瀏覽器驗證繁中標題、輪播詞與 0px 底線通過，開場覆蓋層仍未掛載。截圖：`docs/footer-verification/zh-deployed.png`。此紀錄取代下方當時的「尚未部署」狀態。
+
+- 繁中標題改為「讓我們一起完成／下一個〔輪播詞〕」，四個原輪播詞直接接在句中。後續依使用者要求移除輪播詞下方細線。
+- 標題改用 PingFang TC 系統字體優先、300 字重、更小字級與 1.5 行距；下方欄位字級與間距同步整理。玻璃圖形移向左側，避免遮住作品欄。
+- 1280×720 桌面、390×844 與 375×667 手機實際預覽通過；320×568 寬度檢查通過，短螢幕改用內容高度，FORM 與底部文字間距 48px。
+- 手機改兩欄；繁中輪播共四詞並保留既有動畫。英文切換後仍使用原字級與四欄排版。
+- 型別檢查與 git diff --check 通過。截圖：`docs/footer-verification/zh-desktop.png`、`zh-mobile.png`。此次為本機修改，尚未部署。
+
+# 2026-10-10：移除進站開場動畫
+
+- 後續重新部署成功：Worker `cv01-portfolio`，版本 `3be27a53-e44e-4017-b211-a9f08a1131c3`。既有 D1 / R2 綁定保留；下方授權逾時紀錄為首次嘗試。
+- 正式瀏覽器畫面驗證仍受瀏覽器工具逾時影響，未取得新版截圖。
+
+- 首頁移除 Opening 覆蓋層；3D 封面收到 iframe ready 訊息後直接啟動。
+- 型別檢查、15 項測試、vinext 正式建置與 git diff --check 通過。
+- 部署未完成：兩次沙盒外部署申請均因自動授權審核逾時而未執行；沙盒內 Wrangler 無法取得既有登入憑證。
+- 瀏覽器驗證未完成：本機伺服器未啟動，沙盒內監聽 3001 埠遭 EPERM 拒絕。未宣稱線上更新或畫面驗證成功。

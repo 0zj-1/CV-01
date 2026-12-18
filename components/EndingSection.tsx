@@ -102,11 +102,10 @@ export default function EndingSection() {
     </span>)}
   </span>;
 
-  return <section ref={sectionRef} className="ending-section" aria-label={locale === 'en' ? 'Footer' : '頁尾'}>
+  return <section ref={sectionRef} className="ending-section" data-language={locale} aria-label={locale === 'en' ? 'Footer' : '頁尾'}>
     <div className="ending-stage">
       <div className="ending-content">
-        <h2 className="ending-invitation">{footer.headlineBefore}{locale === 'en' && rotatingWord}<br />{footer.headlineAfter}</h2>
-        {locale === 'zh-Hant' && <p className="ending-disciplines">{rotatingWord}</p>}
+        <h2 className="ending-invitation">{footer.headlineBefore}{locale === 'en' && rotatingWord}<br /><span className="ending-invitation-last">{footer.headlineAfter}{locale === 'zh-Hant' && rotatingWord}</span></h2>
         <div className="ending-columns">
           {Object.entries(footer.columns).map(([key, column]) => <div key={key}>
             <p className="ending-label">{column.title}</p>

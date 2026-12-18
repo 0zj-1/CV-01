@@ -25,3 +25,21 @@ test('upload signatures accept supported media and reject HTML or SVG', () => {
   assert.equal(mediaType(Buffer.from([137,80,78,71,13,10,26,10]))?.mime, 'image/png');
   assert.equal(mediaType(Buffer.from('%PDF-1.7\n'))?.mime, 'application/pdf');
 });
+
+test('canvas drafts can be incomplete, publishing requires a cover and usable detail', () => {
+  const draft = { ...project01, cardFormat: 'portrait', published: false, order: 1, blocks: [] };
+  assert.equal(validateProject(draft).cardFormat, 'portrait');
+  assert.throws(() => validateProject({ ...draft, published: true }), /詳情頁/);
+  const ready = { ...draft, published: true, blocks: [{ id: 'art', type: 'media', src: '/uploads/test.jpg' }] };
+  assert.throws(() => validateProject(ready), /封面/);
+  assert.throws(() => validateProject({ ...ready, cover: '/uploads/test.pdf' }), /圖片/);
+  assert.throws(() => validateProject({ ...draft, cardFormat: 'invalid' }), /比例/);
+  assert.equal(validateProject({ ...ready, cover: '/uploads/cover.jpg' }).cardFormat, 'portrait');
+});
+
+test('file types must match their library and detail slots', () => {
+  const draft = { ...project01, published: false, order: 0 };
+  assert.throws(() => validateProject({ ...draft, videos: ['/uploads/image.png'] }));
+  assert.throws(() => validateProject({ ...draft, blocks: [{ id: 'art', type: 'pdf', src: '/uploads/test.jpg' }] }));
+  assert.throws(() => validateProject({ ...draft, blocks: [{ id: 'art', type: 'gallery', items: ['/uploads/test.pdf'] }] }));
+});

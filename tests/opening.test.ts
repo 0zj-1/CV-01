@@ -38,7 +38,7 @@ test('glyph fitting preserves natural proportions in a wide target box',()=>{
  assert.equal(fit.scaleX,fit.scaleY);
  assert.equal(fit.scaleX,1);
 });
-test('deployed portfolio opening preserves the exported 100-frame edit',()=>{
+test('archived opening preserves the exported 100-frame edit',()=>{
  assert.equal(OPENING_FRAMES,100);
  for(const [frame,source] of [[0,373],[4,377],[5,378],[8,7],[12,35],[27,263],[40,285],[54,299],[70,233],[86,21],[99,34]])
   assert.equal(openingSourceFrame(OPENING_EDIT,frame),source);

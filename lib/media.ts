@@ -15,3 +15,10 @@ export function mediaType(bytes: Uint8Array): {extension:string; mime:string}|nu
   if (ascii(bytes, 4, 8) === 'ftyp' && /^(isom|iso[2-9]|mp4[12]|avc1|M4V )$/.test(ascii(bytes, 8, 12))) return { extension: 'mp4', mime: 'video/mp4' };
   return null;
 }
+
+// 作品資料只可引用本站素材路徑。
+export const isMediaPath = (value: string) =>
+  /^\/(projects|uploads|images|video)\/[a-zA-Z0-9_./-]+$/.test(value) && !value.includes('..');
+
+export type MediaKind = 'image' | 'video' | 'pdf';
+export const mediaKind = (src: string): MediaKind => /\.mp4$/i.test(src) ? 'video' : /\.pdf$/i.test(src) ? 'pdf' : 'image';

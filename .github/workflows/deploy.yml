@@ -31,8 +31,26 @@ jobs:
       - name: Verify
         run: npm test && npm run typecheck
 
-      - name: Deploy
+      - name: Mark production build
+        run: echo "$GITHUB_SHA" > public/release.txt
+
+      - name: Deploy cv01-portfolio
         run: npm run deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 40cc63ee94aedaca7547892084b83ccc
+
+      - name: Verify the live Pages domain
+        run: |
+          site=https://0zjcv.pages.dev
+          for attempt in {1..12}; do
+            if [[ "$(curl -fsS --max-time 12 "$site/release.txt?build=$GITHUB_SHA&try=$attempt")" == "$GITHUB_SHA" ]] &&
+              curl -fsS --max-time 15 "$site/" -o /dev/null &&
+              curl -fsS --max-time 15 "$site/admin/login" -o /dev/null; then
+              echo "Verified $GITHUB_SHA on $site"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Could not verify the deployed revision on $site"
+          exit 1

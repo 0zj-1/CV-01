@@ -4,6 +4,18 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import SelectedWorks from '../components/SelectedWorks';
 import { project01 } from '../content/projects/project-01';
+import { cardFormat, selectCover } from '../lib/atlas';
+import { validateProject } from '../lib/store';
+
+test('changing a cover uses its natural size and clears the old crop', () => {
+  const before = validateProject({ ...project01, cover: '/uploads/old.png', cardFormat:'portrait', published:false, order:0 });
+  assert.equal(selectCover(before, before.cover), before);
+  const work = validateProject(selectCover(before, '/uploads/panorama.png'));
+  assert.equal(cardFormat(work), 'original');
+  const html = renderToStaticMarkup(React.createElement(SelectedWorks, { works:[work] }));
+  assert.match(html, /data-shape="original"/);
+  assert.doesNotMatch(html, /aspect-ratio|--cover-normal-transform/);
+});
 
 test('selected works show the edited cover instead of the detail page featured media', () => {
   const html = renderToStaticMarkup(React.createElement(SelectedWorks, { works: [{

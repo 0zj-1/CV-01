@@ -3,7 +3,6 @@ import type { Project } from '../content/projects/types';
 
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import MoreWorks from './MoreWorks';
 import EndingSection from './EndingSection';
 import SelectedWorks from './SelectedWorks';
 import HeroGeometry from './HeroGeometry/HeroGeometry';
@@ -25,7 +24,7 @@ const EXIT_SPEED = 0.1; // Headline moves 0.1px per scroll pixel near the top.
 const BACKGROUND_BLUR_PX = 22; // Shared by the opening and ending.
 const SEEK_THRESHOLD = 0.008; // Skip sub-frame time writes (seconds).
 
-export default function ScrollVideoPrototype({ selected, more }: { selected: Project[]; more: Project[] }) {
+export default function ScrollVideoPrototype({ works, groups, initialList }: { groups?: import('../lib/categories').Group[]; works: Project[]; initialList?: boolean }) {
   const locale = useLocale();
   const intro = locale === 'en' ? englishIntro : chineseIntro;
   const [videoState, setVideoState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -104,7 +103,9 @@ export default function ScrollVideoPrototype({ selected, more }: { selected: Pro
       if (Math.abs(targetEnding - currentEnding) < 0.0001) currentEnding = targetEnding;
       currentOpening += (targetOpening - currentOpening) * alpha;
       if (Math.abs(targetOpening - currentOpening) < 0.0001) currentOpening = targetOpening;
-      const backgroundBlend = Math.max(currentOpening, currentEnding);
+      const entry = Math.min(1, exitScroll / viewportHeight);
+      const backgroundBlend = Math.max(currentOpening, entry, currentEnding);
+      finalAnchor.style.opacity = reduced.matches ? '1' : String(Math.max(0, 1 - entry * 1.8));
       video.style.filter = `blur(${(backgroundBlend * BACKGROUND_BLUR_PX).toFixed(2)}px)`;
       // Slight overscan prevents transparent blur edges; layout and video time stay fixed.
       video.style.transform = `scale(${1 + backgroundBlend * 0.055})`;
@@ -159,6 +160,8 @@ export default function ScrollVideoPrototype({ selected, more }: { selected: Pro
     const motionChange = () => { buildTimeline(); wake(); };
     buildTimeline();
     measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(page);
     video.addEventListener('loadedmetadata', metadata);
     video.addEventListener('seeked', wake);
     video.addEventListener('error', error);
@@ -179,6 +182,7 @@ export default function ScrollVideoPrototype({ selected, more }: { selected: Pro
       .catch(() => { if (!disposed) video.src = intro.backgroundVideo; });
     return () => {
       disposed = true;
+      resize.disconnect();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       cancelAnimationFrame(frame);
       context.revert();
@@ -211,8 +215,7 @@ export default function ScrollVideoPrototype({ selected, more }: { selected: Pro
     <div ref={finalAnchorRef} className="final-anchor">
       <div className="sequence sequence--final"><h2>{intro.final}</h2></div>
     </div>
-    <SelectedWorks works={selected} />
-    <MoreWorks works={more} />
+    <SelectedWorks groups={groups} works={works} initialList={initialList} />
     <EndingSection />
   </div>;
 }
