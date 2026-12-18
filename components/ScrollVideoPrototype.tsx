@@ -1,4 +1,5 @@
 'use client';
+import type { Group } from '../lib/categories';
 import type { Project } from '../content/projects/types';
 
 import { useEffect, useRef, useState } from 'react';
@@ -24,7 +25,13 @@ const EXIT_SPEED = 0.1; // Headline moves 0.1px per scroll pixel near the top.
 const BACKGROUND_BLUR_PX = 22; // Shared by the opening and ending.
 const SEEK_THRESHOLD = 0.008; // Skip sub-frame time writes (seconds).
 
-export default function ScrollVideoPrototype({ works, groups, initialList }: { groups?: import('../lib/categories').Group[]; works: Project[]; initialList?: boolean }) {
+export default function ScrollVideoPrototype({ works, groups, initialList, category, navigate }: {
+  works: Project[];
+  groups: Group[];
+  category?: string;
+  initialList: boolean;
+  navigate: React.MouseEventHandler<HTMLAnchorElement>;
+}) {
   const locale = useLocale();
   const intro = locale === 'en' ? englishIntro : chineseIntro;
   const [videoState, setVideoState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -215,7 +222,7 @@ export default function ScrollVideoPrototype({ works, groups, initialList }: { g
     <div ref={finalAnchorRef} className="final-anchor">
       <div className="sequence sequence--final"><h2>{intro.final}</h2></div>
     </div>
-    <SelectedWorks groups={groups} works={works} initialList={initialList} />
+    <SelectedWorks key={category ?? '/'} category={category} navigate={navigate} groups={groups} works={works} initialList={initialList} />
     <EndingSection />
   </div>;
 }

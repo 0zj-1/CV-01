@@ -21,8 +21,9 @@ const cropStyle = (work: Project) => ({
 
 const mod = (n: number, size: number) => ((n % size) + size) % size;
 
-export default function SelectedWorks({ groups = categories, works, category, initialList = false }: {
+export default function SelectedWorks({ groups = categories, works, category, navigate, initialList = false }: {
   works: Project[];
+  navigate?: React.MouseEventHandler<HTMLAnchorElement>;
   category?: Category;
   groups?: typeof categories;
   initialList?: boolean;
@@ -192,8 +193,8 @@ export default function SelectedWorks({ groups = categories, works, category, in
     <header>
       <span>{en ? 'Works' : '作品'} <sup>{String(works.length).padStart(2,'0')}</sup></span>
       <nav ref={filters} className="atlas-categories" aria-label={en ? 'Filter by category' : '作品分類'}>
-        <Link href={worksHref(undefined, list)} prefetch={false} aria-current={!category ? 'page' : undefined}>{en ? 'All' : '全部'}</Link>
-        {groups.map(c => <Link key={c.slug} href={worksHref(c.slug, list)} prefetch={false}
+        <Link onClick={navigate} href={worksHref(undefined, list)} prefetch={false} aria-current={!category ? 'page' : undefined}>{en ? 'All' : '全部'}</Link>
+        {groups.map(c => <Link onClick={navigate} key={c.slug} href={worksHref(c.slug, list)} prefetch={false}
           aria-current={category === c.slug ? 'page' : undefined}>{en ? c.en : c.zh}</Link>)}
       </nav>
       {!empty && <button className="atlas-toggle" onClick={e => {
@@ -209,7 +210,7 @@ export default function SelectedWorks({ groups = categories, works, category, in
       }}>{list ? (en ? 'Canvas' : '畫布') : (en ? 'Index' : '目錄')}</button>}
     </header>
     {empty ? <p className="atlas-empty">{en ? 'No published works yet.' : '暫無已發布作品。'}</p> :
-    list ? <nav className="atlas-index">{projects.map(p => <Link key={p.slug} href={projectHref(p.slug, category, true)}>{p.title}<small>{p.description}</small> ↗</Link>)}</nav> :
+    list ? <nav className="atlas-index">{projects.map(p => <Link onClick={navigate} key={p.slug} href={projectHref(p.slug, category, true)}>{p.title}<small>{p.description}</small> ↗</Link>)}</nav> :
     <div className="atlas-stage" data-free={touchDrag || undefined} ref={stage} onDragStart={e => e.preventDefault()}
       onClickCapture={e => { if (dragged.current && e.detail) { e.preventDefault(); e.stopPropagation(); } }}>
       <div className="atlas-plane" data-count={smallSet ? works.length : undefined}>
@@ -221,7 +222,7 @@ export default function SelectedWorks({ groups = categories, works, category, in
           const work = projects[index];
           const cover = cardCover(work);
           const variant = cardFormat(work);
-          return <Link key={i+','+j} href={projectHref(work.slug, category)} prefetch={false} draggable={false}
+          return <Link onClick={navigate} key={i+','+j} href={projectHref(work.slug, category)} prefetch={false} draggable={false}
             tabIndex={-1} className="atlas-card" data-shape={variant}
             style={{left:(i + mod(j,2)*stagger)*100+'%',top:(j + mod(i,2)*.055)*100+'%'}}>
             <div style={variant === 'original' ? undefined : {...cropStyle(work), aspectRatio:cardFormats[variant]}}>

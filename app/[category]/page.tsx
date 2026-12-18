@@ -1,9 +1,8 @@
 import { notFound, redirect } from 'next/navigation';
 import { getCategories } from '../../lib/category-store';
 import { database, portfolio } from '../../lib/db';
-import { categoryFromPath, inCategory, worksHref } from '../../lib/categories';
-import SelectedWorks from '../../components/SelectedWorks';
-import EndingSection from '../../components/EndingSection';
+import { categoryFromPath, worksHref } from '../../lib/categories';
+import Portfolio from '../../components/Portfolio';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,9 +23,5 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   if (!category) notFound();
   const list = (await searchParams).view === 'index';
   if (category.slug !== segment) redirect(worksHref(category.slug, list));
-  const works = inCategory(all, category.id);
-  return <main className="portfolio-page category-page">
-    <SelectedWorks groups={groups} key={category.slug} works={works} category={category.slug} initialList={list} />
-    <EndingSection />
-  </main>;
+  return <Portfolio groups={groups} works={all} category={category.slug} initialList={list} />;
 }

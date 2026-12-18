@@ -9,9 +9,10 @@ import { chineseProjectPage } from '../content/localized-copy';
 import ProjectBlocks, { type BlockPreview } from './ProjectBlocks';
 
 // 詳情頁：頂部導覽與底部「下一個作品」固定，中間內容由後台的排版模塊決定。
-export default function ProjectDetail({ groups = categories, original, next: originalNext, locale: forcedLocale, preview, category, list }: {
+export default function ProjectDetail({ groups = categories, original, next: originalNext, locale: forcedLocale, preview, category, list, navigate }: {
   original: Project;
   next: Project;
+  navigate?: React.MouseEventHandler<HTMLAnchorElement>;
   category?: Category;
   groups?: typeof categories;
   list?: boolean;
@@ -24,13 +25,13 @@ export default function ProjectDetail({ groups = categories, original, next: ori
   const next = localizeProject(originalNext, locale);
   const copy = locale === 'en' ? projectPageCopy : chineseProjectPage;
   const group = groups.find(c => c.slug === category);
-  const back = <Link href={worksHref(category, list)}>{group ? '← ' + (locale === 'en' ? group.en : group.zh) : copy.back}</Link>;
+  const back = <a onClick={navigate} href={worksHref(category, list) + (category ? '#selected-works' : '')}>{group ? '← ' + (locale === 'en' ? group.en : group.zh) : copy.back}</a>;
   return <main className={`project-page${preview ? ' is-preview' : ''}`}
     onClickCapture={preview ? event => { if ((event.target as Element).closest('a')) event.preventDefault(); } : undefined}>
     <nav className="project-nav" aria-label={locale === 'en' ? 'Project navigation' : '作品導覽'}>{back}<span>{[work.detail.category, work.detail.year].filter(Boolean).join(' / ')}</span></nav>
     <ProjectBlocks original={original} work={work} locale={locale} preview={preview} />
     <footer className="project-footer">{back}
-      {(preview || work.slug !== next.slug) && <Link href={projectHref(next.slug, category, list)}>{copy.next}<span>{next.title}</span></Link>}
+      {(preview || work.slug !== next.slug) && <Link onClick={navigate} href={projectHref(next.slug, category, list)}>{copy.next}<span>{next.title}</span></Link>}
     </footer>
   </main>;
 }

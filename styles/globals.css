@@ -243,3 +243,7 @@ html[lang="zh-Hant"] .more-works-header h2 { letter-spacing: -.01em; }
   .atlas-plane[data-count="2"] { height: 88%; }
 }
 .atlas-plane[data-count="1"] { width: 86%; height: 88%; }
+
+/* Keep the canvas mounted and stationary behind a project. */
+html:has(.portfolio-detail) { overflow: hidden; }
+.portfolio-detail { position: fixed; inset: 0; z-index: 900; overflow: auto; overscroll-behavior: contain; background: #ededeb; outline: none; }

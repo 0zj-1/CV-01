@@ -57,7 +57,7 @@ test('canvas, index, and detail navigation preserve the active category', () => 
   assert.match(list, /href="\/brand\?view=index"/);
   assert.ok(list.indexOf('/works/other?from=3d') < list.indexOf('/works/0?from=3d'));
   const detail = renderToStaticMarkup(createElement(ProjectDetail, { original: other, next: work, category: '3d', list: true }));
-  assert.match(detail, /href="\/3d\?view=index"/);
+  assert.match(detail, /href="\/3d\?view=index#selected-works"/);
   assert.match(detail, /href="\/works\/0\?from=3d&amp;view=index"/);
 });
 
@@ -68,7 +68,7 @@ test('empty and single-work categories keep navigation without dead ends or self
   assert.doesNotMatch(empty, /atlas-plane/);
   const detail = renderToStaticMarkup(createElement(ProjectDetail, { original: work, next: work, category: 'brand' }));
   assert.doesNotMatch(detail, /Next project/);
-  assert.match(detail, /href="\/brand"/);
+  assert.match(detail, /href="\/brand#selected-works"/);
 });
 
 test('D1 JSON edits keep independent ranks, including legacy rows and unsaved content', {
