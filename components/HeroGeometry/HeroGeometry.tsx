@@ -1,7 +1,8 @@
 'use client';
 import { useLocale } from '../LocaleProvider';
 
-import { useEffect, useRef } from 'react';
+import CoverLoader from './CoverLoader';
+import { useEffect, useRef, useState } from 'react';
 import { heroCopy } from '../../content/hero';
 import styles from './hero-geometry.module.css';
 import { coverTexture } from './cover-texture';
@@ -16,6 +17,7 @@ import { coverTexture } from './cover-texture';
 // Send its cover layout and start it as soon as it is ready.
 export default function HeroGeometry() {
  const locale = useLocale();
+ const [stage, setStage] = useState<'initial' | 'ready' | 'rendered'>('initial');
  const hero = useRef<HTMLElement>(null);
  const frame = useRef<HTMLIFrameElement>(null);
  const title = useRef<HTMLHeadingElement>(null);
@@ -97,12 +99,14 @@ export default function HeroGeometry() {
   const onMessage = (event: MessageEvent) => {
    if (event.origin !== location.origin || event.source !== frame.current?.contentWindow) return;
    if (event.data === 'hero:cover-rendered') {
+    setStage('rendered');
     hero.current?.setAttribute('data-cover-rendered', 'true');
     return;
    }
-   if (event.data !== 'hero:ready') return;
+   if (sent || event.data !== 'hero:ready') return;
    frame.current?.contentWindow?.postMessage(cover.current, location.origin);
    frame.current?.contentWindow?.postMessage({ type: 'hero:cover-opacity', opacity: coverOpacity.current }, location.origin);
+   setStage('ready');
    start();
   };
   window.addEventListener('message', onMessage);
@@ -110,7 +114,9 @@ export default function HeroGeometry() {
    window.removeEventListener('message', onMessage);
   };
  }, []);
- return <section ref={hero} className={styles.hero} data-hero data-language={locale} aria-label={locale === 'en' ? 'Portfolio cover' : '作品集封面'}>
+ return <>
+ <CoverLoader stage={stage} />
+ <section ref={hero} className={styles.hero} data-hero data-language={locale} aria-label={locale === 'en' ? 'Portfolio cover' : '作品集封面'}>
   <h1 ref={title} className={styles.title} aria-label={copy.title}>
    <span ref={titleText} className={styles.titleText}>{titleContent}<span ref={baseline} className={styles.baseline} aria-hidden="true" /></span>
   </h1>
@@ -120,5 +126,6 @@ export default function HeroGeometry() {
   <p className={`${styles.caption} ${styles.name}`}>{copy.name}</p>
   <p className={`${styles.caption} ${styles.disciplines}`}>{copy.disciplines.map(line => <span key={line}>{line}</span>)}</p>
   <a className={styles.explore} href="#selected-works">{copy.explore}</a>
- </section>;
+ </section>
+ </>;
 }

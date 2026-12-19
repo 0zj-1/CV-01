@@ -247,3 +247,5 @@ html[lang="zh-Hant"] .more-works-header h2 { letter-spacing: -.01em; }
 /* Keep the canvas mounted and stationary behind a project. */
 html:has(.portfolio-detail) { overflow: hidden; }
 .portfolio-detail { position: fixed; inset: 0; z-index: 900; overflow: auto; overscroll-behavior: contain; background: #ededeb; outline: none; }
+/* The fixed language switch lives outside the cover's stacking context. */
+body:has([data-cover-loader]) .language-switch { z-index: -1; }

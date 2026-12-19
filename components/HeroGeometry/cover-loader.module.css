@@ -1,0 +1,47 @@
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  background: rgba(155, 155, 155, .71);
+  -webkit-backdrop-filter: blur(26px) saturate(.4);
+  backdrop-filter: blur(26px) saturate(.4);
+  color: #101010;
+  pointer-events: none;
+  user-select: none;
+  /* Release the page even if hydration fails. */
+  animation: reveal 250ms 8s forwards;
+}
+.word {
+  display: flex;
+  justify-content: space-between;
+  width: 5.1em;
+  font: 400 clamp(22px, 2.8vw, 30px)/1 'Century Gothic', 'Avenir Next', Arial, sans-serif;
+  pointer-events: auto;
+}
+.word > span { display: grid; justify-items: center; flex: 1 0 auto; }
+.word > span > span { pointer-events: none; }
+.track { height: 3px; margin: 6px 2px 0; background: rgb(0 0 0 / 15%); }
+.track > div {
+  height: 100%;
+  background: #292929;
+  transform-origin: left;
+  transform: scaleX(.65);
+  animation: approach 2.6s ease-out;
+  transition: transform 260ms ease-out;
+}
+@keyframes approach { from { transform: scaleX(.04); } }
+.veil[data-cover-loader="ready"] .track > div { transform: scaleX(.85); }
+.veil[data-cover-loader="rendered"] .track > div {
+  animation: none;
+  transform: scaleX(1);
+  transition-duration: 150ms;
+}
+.veil[data-cover-loader="rendered"] { animation: reveal 280ms 150ms forwards; }
+@keyframes reveal { to { opacity: 0; visibility: hidden; } }
+:global(body:has(#selected-works:target)) .veil { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .track > div { animation: none; transition: none; }
+  .veil[data-cover-loader="rendered"] { display: none; }
+}
