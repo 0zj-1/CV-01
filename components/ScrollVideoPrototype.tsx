@@ -179,7 +179,7 @@ export default function ScrollVideoPrototype({ works, groups, initialList, categ
     // requests, which leaves a streamed MP4 unseekable, so play it from an
     // in-memory blob (the whole file preloads anyway); fall back to the URL.
     let objectUrl = '';
-    fetch(intro.backgroundVideo)
+    fetch(intro.backgroundVideo, { priority: 'low' })
       .then(response => response.ok ? response.blob() : Promise.reject(new Error(String(response.status))))
       .then(blob => {
         if (disposed) return;

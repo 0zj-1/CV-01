@@ -442,8 +442,8 @@ export default function P01Model({ project, ...props }) {
     <Piece key={asset.name} asset={asset} project={project} {...props} />
   ));
 }
-// Fetch the models right away; when the host page asks us to wait, only warm
-// the HTTP cache (no parsing on the shared main thread until we start).
-for (const preset of Object.values(projectPresets))
-  if (new URLSearchParams(location.search).has("wait")) fetch(preset.modelPath);
-  else useGLTF.preload(preset.modelPath);
+// The embed preloads P01 in HTML. Let the mounted scene load the remaining
+// parts once through useGLTF so a separate fetch cannot race the loader.
+if (!new URLSearchParams(location.search).has("wait")) {
+  for (const preset of Object.values(projectPresets)) useGLTF.preload(preset.modelPath);
+}
