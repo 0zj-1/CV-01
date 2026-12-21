@@ -18,6 +18,7 @@ export default function Portfolio({ works, groups, category, initialList }: {
   const selection = inCategory(works, group?.id);
   const current = selection.find(p => p.slug === view.project);
   const detail = useRef<HTMLDivElement>(null);
+  const returnY = useRef(0);
   const opener = useRef<HTMLElement | null>(null);
 
   useLayoutEffect(() => {
@@ -47,8 +48,14 @@ export default function Portfolio({ works, groups, category, initialList }: {
       detail.current.scrollTop = 0;
       detail.current.focus({ preventScroll: true });
     } else if (opener.current) {
+      // A mobile history traversal can restore scroll to zero while the
+      // fixed detail panel is being removed. Reapply the saved canvas offset.
+      const top = returnY.current;
+      window.scrollTo(0, top);
       opener.current.focus({ preventScroll: true });
       opener.current = null;
+      const frame = requestAnimationFrame(() => window.scrollTo(0, top));
+      return () => cancelAnimationFrame(frame);
     }
   }, [current, group]);
 
@@ -64,7 +71,10 @@ export default function Portfolio({ works, groups, category, initialList }: {
     }
     const category = (project ? url.searchParams.get('from') : url.pathname.slice(1)) || undefined;
     if (!project && category === view.category) return;
-    if (project && !current) opener.current = link;
+    if (project && !current) {
+      returnY.current = window.scrollY;
+      opener.current = link;
+    }
     const list = url.searchParams.get('view') === 'index';
     const depth = project ? view.depth + 1 : 0;
     url.hash = '';

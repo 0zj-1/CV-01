@@ -179,7 +179,7 @@ export default function ScrollVideoPrototype({ works, groups, initialList, categ
     // requests, which leaves a streamed MP4 unseekable, so play it from an
     // in-memory blob (the whole file preloads anyway); fall back to the URL.
     let objectUrl = '';
-    fetch(intro.backgroundVideo, { priority: 'low' })
+    fetch(intro.backgroundVideo)
       .then(response => response.ok ? response.blob() : Promise.reject(new Error(String(response.status))))
       .then(blob => {
         if (disposed) return;
@@ -203,6 +203,7 @@ export default function ScrollVideoPrototype({ works, groups, initialList, categ
   }, []);
 
   return <div className="portfolio-page">
+    <link rel="preload" as="fetch" crossOrigin="anonymous" href={intro.backgroundVideo} />
     {/* Fixed independently of the intro: its final frame stays behind the works. */}
     <video ref={videoRef} className="background-video" muted playsInline preload="auto" aria-hidden="true" />
     <HeroGeometry />
