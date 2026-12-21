@@ -5,6 +5,7 @@ type Variant = {
   height: number;
   card: string;
   large?: string;
+  crop?: { aspect: string; y: number; src: string };
   tiles?: { src: string; height: number }[];
 };
 

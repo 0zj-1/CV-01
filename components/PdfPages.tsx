@@ -2,8 +2,29 @@
 
 import { useLocale } from './LocaleProvider';
 import { useEffect, useRef, useState } from 'react';
+import manifest from '../lib/pdf-variants.json';
 
-export default function PdfPages({ src, title }: { src: string; title: string }) {
+type Props = { src: string; title: string };
+type Page = { src: string; small?: string; width: number; height: number };
+const documents = new Map<string, Page[]>(Object.entries(manifest));
+
+export default function PdfPages({ src, title }: Props) {
+  const [failed, setFailed] = useState('');
+  const pages = documents.get(src);
+  // Keep the original renderer for new uploads and missing derivatives.
+  if (!pages || failed === src) return <OriginalPdf src={src} title={title} />;
+  return <section aria-label={`${title} PDF`}>
+    <div className="project-pdf-pages">
+      {pages.map((page, i) => <img key={page.src} src={page.src}
+        srcSet={page.small ? `${page.small} 960w, ${page.src} ${page.width}w` : undefined}
+        sizes={page.small ? 'auto, 100vw' : undefined}
+        alt={`${title} — PDF ${i + 1}`} width={page.width} height={page.height}
+        decoding="async" loading="lazy" onError={() => setFailed(src)} />)}
+    </div>
+  </section>;
+}
+
+function OriginalPdf({ src, title }: Props) {
   const locale = useLocale();
   const container = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<'loading'|'ready'|'error'>('loading');

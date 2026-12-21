@@ -95,7 +95,12 @@
       }
     ],
     "card": "/uploads/aa3ac3c9-d1d1-41ea-99de-e2f8b00a8b11.webp",
-    "large": "/uploads/b9aeb607-ade2-414d-bb5b-3b9e3c9074f1.webp"
+    "large": "/uploads/b9aeb607-ade2-414d-bb5b-3b9e3c9074f1.webp",
+    "crop": {
+      "aspect": "5/3",
+      "y": 73.25,
+      "src": "/uploads/8533ba48-d607-448d-a703-c694638f69bb.webp"
+    }
   },
   "/uploads/94fd9a1b-f819-4d38-9b71-a99941b74c4f.png": {
     "width": 941,

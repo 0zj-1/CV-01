@@ -7,6 +7,9 @@ import { mediaKind } from '../lib/media';
 import { useState } from 'react';
 import { imageVariant } from '../lib/image-variants';
 import PdfPages from './PdfPages';
+import videoManifest from '../lib/video-variants.json';
+
+const videos = new Map(Object.entries(videoManifest));
 
 export type BlockPreview = { selected?: string; onSelect?: (id: string) => void };
 
@@ -16,6 +19,9 @@ function Media({ src, frame, alt, playback, eager, poster }: { poster?: string; 
   const image = failed === src ? undefined : imageVariant(src);
   const fixed = frame.aspect !== 'auto' && frame.aspect !== 'screen';
   const video = mediaKind(src) === 'video';
+  // A fixed crop of a tall poster only matches this aspect and focal point.
+  const crop = image?.crop?.aspect === frame.aspect && image.crop.y === frame.y ? image.crop.src : undefined;
+  const responsive = image?.large && !image.tiles && image.width > 768 && frame.scale <= 1;
   const style = {
     background: eager && image && loaded !== src ? `url("${image.card}") ${frame.x}% ${frame.y}% / ${fixed ? 'cover' : '100% 100%'} no-repeat` : undefined,
     objectPosition: `${frame.x}% ${frame.y}%`,
@@ -25,12 +31,15 @@ function Media({ src, frame, alt, playback, eager, poster }: { poster?: string; 
   const loop = playback === 'loop';
   return <div className={`pb-frame pb-frame--${fixed ? 'fixed' : frame.aspect}`} style={fixed ? { aspectRatio: frame.aspect } : undefined}>
     {video
-      ? <video poster={poster} src={src} style={style} controls={!loop} autoPlay={loop} muted={loop} loop={loop} playsInline preload="metadata" aria-label={alt} />
+      ? <video poster={poster} src={failed === src ? src : videos.get(src) ?? src}
+          onError={() => setFailed(src)} style={style} controls={!loop} autoPlay={loop} muted={loop} loop={loop} playsInline preload={poster && !loop ? 'none' : 'metadata'} aria-label={alt} />
       : image?.tiles && frame.aspect === 'auto'
         ? image.tiles.map((tile, i) => <img key={tile.src} src={tile.src}
             width={image.width} height={tile.height} alt={i ? '' : alt}
             loading={eager && !i ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(src)} />)
-        : <img src={image?.large ?? src} width={image?.width} height={image?.height}
+        : <img src={crop ?? image?.large ?? src} width={image?.width} height={crop ? undefined : image?.height}
+            srcSet={responsive ? `${image.card} 768w, ${image.large} ${Math.min(image.width, 2000)}w` : undefined}
+            sizes={responsive ? (eager ? '100vw' : 'auto, 100vw') : undefined}
             style={style} alt={alt} decoding="async" loading={eager ? 'eager' : 'lazy'}
             onLoad={() => setLoaded(src)} fetchPriority={eager ? 'high' : 'auto'} onError={() => setFailed(src)} />}
   </div>;
