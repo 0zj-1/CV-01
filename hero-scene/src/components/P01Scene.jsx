@@ -317,6 +317,7 @@ function PrewarmParts({ count }) {
     if (warmFrames.current > 0 && --warmFrames.current === 0) {
       Object.assign(fade, { from: null, to: null, k: 0 });
       warmup.done = true;
+      window.parent.postMessage('hero:models-ready', location.origin);
     }
   });
   return null;

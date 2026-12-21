@@ -4,14 +4,20 @@ import type { Locale } from '../lib/locale';
 import { projectBlocks, say } from '../lib/blocks';
 import { cropTransform } from '../lib/cover-crop';
 import { mediaKind } from '../lib/media';
+import { useState } from 'react';
+import { imageVariant } from '../lib/image-variants';
 import PdfPages from './PdfPages';
 
 export type BlockPreview = { selected?: string; onSelect?: (id: string) => void };
 
-function Media({ src, frame, alt, playback, eager }: { src: string; frame: MediaFrame; alt: string; playback: 'controls' | 'loop'; eager?: boolean }) {
+function Media({ src, frame, alt, playback, eager, poster }: { poster?: string; src: string; frame: MediaFrame; alt: string; playback: 'controls' | 'loop'; eager?: boolean }) {
+  const [loaded, setLoaded] = useState('');
+  const [failed, setFailed] = useState('');
+  const image = failed === src ? undefined : imageVariant(src);
   const fixed = frame.aspect !== 'auto' && frame.aspect !== 'screen';
   const video = mediaKind(src) === 'video';
   const style = {
+    background: eager && image && loaded !== src ? `url("${image.card}") ${frame.x}% ${frame.y}% / ${fixed ? 'cover' : '100% 100%'} no-repeat` : undefined,
     objectPosition: `${frame.x}% ${frame.y}%`,
     // 影片不放大，避免裁掉播放控制列。
     transform: fixed && !video && frame.scale > 1 ? cropTransform(frame) : undefined,
@@ -19,8 +25,14 @@ function Media({ src, frame, alt, playback, eager }: { src: string; frame: Media
   const loop = playback === 'loop';
   return <div className={`pb-frame pb-frame--${fixed ? 'fixed' : frame.aspect}`} style={fixed ? { aspectRatio: frame.aspect } : undefined}>
     {video
-      ? <video src={src} style={style} controls={!loop} autoPlay={loop} muted={loop} loop={loop} playsInline preload="metadata" aria-label={alt} />
-      : <img src={src} style={style} alt={alt} loading={eager ? 'eager' : 'lazy'} />}
+      ? <video poster={poster} src={src} style={style} controls={!loop} autoPlay={loop} muted={loop} loop={loop} playsInline preload="metadata" aria-label={alt} />
+      : image?.tiles && frame.aspect === 'auto'
+        ? image.tiles.map((tile, i) => <img key={tile.src} src={tile.src}
+            width={image.width} height={tile.height} alt={i ? '' : alt}
+            loading={eager && !i ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(src)} />)
+        : <img src={image?.large ?? src} width={image?.width} height={image?.height}
+            style={style} alt={alt} decoding="async" loading={eager ? 'eager' : 'lazy'}
+            onLoad={() => setLoaded(src)} fetchPriority={eager ? 'high' : 'auto'} onError={() => setFailed(src)} />}
   </div>;
 }
 
@@ -47,7 +59,7 @@ function Block({ block, work, locale, index, preview }: { block: ProjectBlock; w
       if (!block.src) return <Empty preview={preview}>圖片／影片：尚未選擇素材</Empty>;
       const caption = say(block.caption, locale);
       return <figure>
-        <Media src={block.src} frame={block.frame} playback={block.playback} alt={caption || alt()} eager={index < 3} />
+        <Media src={block.src} frame={block.frame} playback={block.playback} alt={caption || alt()} eager={index < 3} poster={index < 3 && work.cover ? imageVariant(work.cover)?.card : undefined} />
         {caption && <figcaption>{caption}</figcaption>}
       </figure>;
     }

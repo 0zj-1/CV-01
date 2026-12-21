@@ -29,3 +29,16 @@ test('selected works show the edited cover instead of the detail page featured m
   assert.doesNotMatch(html, /src="\/uploads\/detail-video.mp4"/);
   assert.match(html, /--cover-normal-transform:translate\(15%, -12.5%\) scale\(1.5\)/);
 });
+
+test('published canvas uses small eager covers while unknown uploads keep their source', async () => {
+  const { default: variants } = await import('../lib/image-variants.json');
+  for (const [cover, entry] of Object.entries(variants)) {
+    const html = renderToStaticMarkup(React.createElement(SelectedWorks, { works: [{ ...project01, cover }] }));
+    assert.ok(html.includes('src="' + entry.card + '"'));
+    assert.ok(!html.includes('src="' + cover + '"'));
+    assert.ok(html.includes('loading="eager"'));
+    if ('tiles' in entry && entry.tiles) {
+      assert.equal(entry.tiles.reduce((sum, tile) => sum + tile.height, 0), entry.height);
+    }
+  }
+});

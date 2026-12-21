@@ -98,8 +98,11 @@ export default function HeroGeometry() {
   };
   const onMessage = (event: MessageEvent) => {
    if (event.origin !== location.origin || event.source !== frame.current?.contentWindow) return;
-   if (event.data === 'hero:cover-rendered') {
+   if (event.data === 'hero:models-ready') {
     setStage('rendered');
+    return;
+   }
+   if (event.data === 'hero:cover-rendered') {
     hero.current?.setAttribute('data-cover-rendered', 'true');
     return;
    }

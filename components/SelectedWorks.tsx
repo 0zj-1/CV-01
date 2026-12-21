@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { cardCover, cardFormat, cardFormats } from '../lib/atlas';
+import { imageVariant } from '../lib/image-variants';
 import { mediaKind } from '../lib/media';
 import { useLocale } from './LocaleProvider';
 import { localizeProject } from '../lib/locale';
@@ -221,6 +222,7 @@ export default function SelectedWorks({ groups = categories, works, category, na
           const index = mod(i + 1 + j * stride, works.length);
           const work = projects[index];
           const cover = cardCover(work);
+          const image = cover ? imageVariant(cover) : undefined;
           const variant = cardFormat(work);
           return <Link onClick={navigate} key={i+','+j} href={projectHref(work.slug, category)} prefetch={false} draggable={false}
             tabIndex={-1} className="atlas-card" data-shape={variant}
@@ -228,7 +230,11 @@ export default function SelectedWorks({ groups = categories, works, category, na
             <div style={variant === 'original' ? undefined : {...cropStyle(work), aspectRatio:cardFormats[variant]}}>
               {!cover ? <strong>{String(index+1).padStart(2,'0')}</strong> :
                 mediaKind(cover) === 'video' ? <video muted playsInline preload="metadata" src={cover}/> :
-                <img draggable={false} loading="lazy" decoding="async" src={cover} alt={work.coverAlt}/>}
+                <img draggable={false} loading="eager" decoding="async" src={image?.card ?? cover}
+                  width={image?.width} height={image?.height}
+                  onError={e => {
+                    if (image && e.currentTarget.getAttribute('src') === image.card) e.currentTarget.src = cover;
+                  }} alt={work.coverAlt}/>}
             </div>
             <span>{work.title}</span>
           </Link>;

@@ -11,7 +11,7 @@
   pointer-events: none;
   user-select: none;
   /* Release the page even if hydration fails. */
-  animation: reveal 250ms 8s forwards;
+  animation: reveal 250ms 15s forwards;
 }
 .word {
   display: flex;
@@ -27,17 +27,9 @@
   height: 100%;
   background: #292929;
   transform-origin: left;
-  transform: scaleX(.65);
-  animation: approach 2.6s ease-out;
   transition: transform 260ms ease-out;
 }
-@keyframes approach { from { transform: scaleX(.04); } }
-.veil[data-cover-loader="ready"] .track > div { transform: scaleX(.85); }
-.veil[data-cover-loader="rendered"] .track > div {
-  animation: none;
-  transform: scaleX(1);
-  transition-duration: 150ms;
-}
+.veil[data-cover-loader="rendered"] .track > div { transition-duration: 150ms; }
 .veil[data-cover-loader="rendered"] { animation: reveal 280ms 150ms forwards; }
 @keyframes reveal { to { opacity: 0; visibility: hidden; } }
 :global(body:has(#selected-works:target)) .veil { display: none; }

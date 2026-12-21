@@ -14,10 +14,15 @@ export async function GET(request: Request, { params }: { params: Promise<{name:
     'X-Content-Type-Options': 'nosniff',
   });
   object.writeHttpMetadata(headers);
-  if (!('body' in object)) return new Response(null, { status: 412, headers });
+  if (!('body' in object)) {
+    // R2 omits the body both for failed preconditions and for cache hits.
+    const revalidate = request.headers.has('if-none-match') || request.headers.has('if-modified-since');
+    const precondition = request.headers.has('if-match') || request.headers.has('if-unmodified-since');
+    return new Response(null, { status: revalidate && !precondition ? 304 : 412, headers });
+  }
 
   const range = object.range as { offset?: number; length?: number; suffix?: number } | undefined;
-  if (range) {
+  if (range && request.headers.has('range')) {
     const length = range.length ?? range.suffix ?? object.size;
     const offset = range.offset ?? Math.max(0, object.size - length);
     headers.set('Content-Range', `bytes ${offset}-${offset + length - 1}/${object.size}`);
@@ -25,5 +30,5 @@ export async function GET(request: Request, { params }: { params: Promise<{name:
   } else {
     headers.set('Content-Length', String(object.size));
   }
-  return new Response(object.body, { status: range ? 206 : 200, headers });
+  return new Response(object.body, { status: headers.has('Content-Range') ? 206 : 200, headers });
 }

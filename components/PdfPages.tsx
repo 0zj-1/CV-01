@@ -12,6 +12,21 @@ export default function PdfPages({ src, title }: { src: string; title: string })
     let stopped = false;
     let task: import('pdfjs-dist').PDFDocumentLoadingTask | undefined;
     const urls: string[] = [];
+    let cancelWait: (() => void) | undefined;
+    function nearViewport(target: Element) {
+      return new Promise<void>(resolve => {
+        const finish = () => {
+          observer.disconnect();
+          cancelWait = undefined;
+          resolve();
+        };
+        const observer = new IntersectionObserver(entries => {
+          if (entries.some(entry => entry.isIntersecting)) finish();
+        }, { root: root.closest('.portfolio-detail'), rootMargin: '800px' });
+        cancelWait = finish;
+        observer.observe(target);
+      });
+    }
     const root = container.current!;
     root.replaceChildren();
     setState('loading');
@@ -30,6 +45,8 @@ export default function PdfPages({ src, title }: { src: string; title: string })
         });
         const pdfDocument = await task.promise;
         for (let number = 1; number <= pdfDocument.numPages && !stopped; number++) {
+          if (root.lastElementChild) await nearViewport(root.lastElementChild);
+          if (stopped) return;
           const page = await pdfDocument.getPage(number);
           const natural = page.getViewport({ scale: 1 });
           const width = Math.min(2400, Math.max(1200, root.clientWidth * Math.min(devicePixelRatio, 2)));
@@ -60,9 +77,11 @@ export default function PdfPages({ src, title }: { src: string; title: string })
       }
     }
 
-    void render();
+    // Avoid downloading and rasterising a PDF while the opening image loads.
+    void nearViewport(root).then(() => { if (!stopped) void render(); });
     return () => {
       stopped = true;
+      cancelWait?.();
       void task?.destroy();
       urls.forEach(URL.revokeObjectURL);
       root.replaceChildren();
