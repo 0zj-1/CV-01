@@ -182,7 +182,9 @@ html[lang="zh-Hant"] .more-works-header h2 { letter-spacing: -.01em; }
 .atlas-index a { color:inherit; text-decoration:none; padding:18px 0; border-top:1px solid #aaa; font-size:clamp(22px,3vw,46px); }
 .atlas-stage { mask-image:linear-gradient(to bottom,transparent,#000 2.5%,#000 97.5%,transparent); touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; }
 .atlas-stage:active { cursor:grabbing; }
-.atlas-plane { position:absolute; left:50%; top:50%; width:30%; height:49%; container-type:size; will-change:transform; }
+.atlas-stage[data-pinned] .atlas-card { touch-action:pinch-zoom; }
+.atlas-stage[data-dragging] .atlas-card { pointer-events:none; }
+.atlas-plane { position:absolute; left:50%; top:50%; width:28%; height:47%; container-type:size; will-change:transform; }
 .atlas-card { position:absolute; transform:translate(-50%,-50%); width:min(84cqw, 111cqh); color:inherit; text-decoration:none; cursor:inherit; }
 .atlas-card[data-shape="portrait"] { width:min(62cqw, 60cqh); }
 .atlas-card[data-shape="square"] { width:min(69cqw, 74cqh); }
