@@ -224,6 +224,6 @@ export default function ScrollVideoPrototype({ works, groups, initialList, categ
       <div className="sequence sequence--final"><h2>{intro.final}</h2></div>
     </div>
     <SelectedWorks key={category ?? '/'} category={category} navigate={navigate} groups={groups} works={works} initialList={initialList} />
-    <EndingSection />
+    <EndingSection groups={groups} navigate={navigate} />
   </div>;
 }

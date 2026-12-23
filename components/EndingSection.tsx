@@ -1,15 +1,31 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import gsap from "gsap";
 
 import { useLocale } from './LocaleProvider';
 import { chineseFooter } from '../content/localized-copy';
 import { footer as englishFooter } from "../content/footer";
+import FooterPanel, { aboutPanels, type Panel } from './FooterPanel';
+import { worksHref, type Group } from '../lib/categories';
 
+const social = ['','https://www.linkedin.com/in/%E5%AD%90%E6%95%AC-%E6%9E%97-39b118446/', 'https://www.instagram.com/0zj_zhijin/'];
 
-// Visual demo of the supplied reference footer. Reference labels are not live links.
-export default function EndingSection() {
+function RollingLabel({ text }: { text: string }) {
+  const letters = Array.from(text);
+  // Keep one continuous label for screen readers and text selection.
+  return <span className="footer-roll">
+    <span className="footer-roll-text">{text}</span>
+    <span aria-hidden="true" className="footer-roll-face">
+      {letters.map((letter, i) => <span className="footer-roll-slot" key={i}>
+        <span data-letter={letter} style={{ '--delay': i / Math.max(1, letters.length - 1) } as React.CSSProperties}>{letter}</span>
+      </span>)}
+    </span>
+  </span>;
+}
+
+export default function EndingSection({ groups, navigate }: { groups: Group[]; navigate: React.MouseEventHandler<HTMLAnchorElement> }) {
+  const [panel, setPanel] = useState<Panel | null>(null);
   const locale = useLocale();
   const footer = locale === 'en' ? englishFooter : chineseFooter;
   const WORDS = footer.rotatingWords;
@@ -109,7 +125,20 @@ export default function EndingSection() {
         <div className="ending-columns">
           {Object.entries(footer.columns).map(([key, column]) => <div key={key}>
             <p className="ending-label">{column.title}</p>
-            {column.items.map((item, index) => <span key={index}>{item}</span>)}
+            {key === 'work' ? <>
+              <button onClick={() => setPanel('portfolio')}><RollingLabel text={column.items[0]} /></button>
+              {groups.map(group =>
+              <a key={group.slug} href={worksHref(group.slug) + '#selected-works'}
+                onClick={event => {
+                  navigate(event);
+                  if (event.defaultPrevented) requestAnimationFrame(() => document.getElementById('selected-works')?.scrollIntoView());
+                }}><RollingLabel text={locale === 'en' ? group.en : group.zh} /></a>
+              )}
+            </> : column.items.map((item, index) => {
+              if (key === 'contact') return <a key={item} href={'mailto:' + item}><RollingLabel text={item} /></a>;
+              if (key === 'connect' && index) return <a key={item} href={social[index]} target="_blank" rel="noopener noreferrer"><RollingLabel text={item + ' ↗'} /></a>;
+              return <button key={item} onClick={() => setPanel(key === 'about' ? aboutPanels[index] : 'wechat')}><RollingLabel text={item} /></button>;
+            })}
           </div>)}
         </div>
         <div className="ending-fineprint"><span>{footer.bottomLeft}</span><span>{footer.copyright}</span><span>{footer.bottomRight}</span></div>
@@ -130,5 +159,6 @@ export default function EndingSection() {
       </div>
       <div className="ending-wordmark" aria-label={footer.wordmark}>{footer.wordmark}</div>
     </div>
+    {panel && <FooterPanel panel={panel} dismiss={() => setPanel(null)} />}
   </section>;
 }

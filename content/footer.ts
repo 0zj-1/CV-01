@@ -6,7 +6,7 @@ export const footer = {
     "branding",
     "modeling",
     "visual",
-    "gamming"
+    "gaming"
   ],
   "columns": {
     "work": {
@@ -29,7 +29,7 @@ export const footer = {
     "connect": {
       "title": "Connect",
       "items": [
-        "Behance",
+        "WeChat",
         "LinkedIn",
         "Instagram"
       ]
@@ -37,7 +37,7 @@ export const footer = {
     "contact": {
       "title": "Contact",
       "items": [
-        "0zjcszwsmqs@gmail.com"
+        "zijinglin@ln.hk"
       ]
     }
   },

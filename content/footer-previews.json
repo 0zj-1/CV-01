@@ -1,0 +1,167 @@
+{
+  "cv": {
+    "pdf": "/about/Lin_Zijing_CV_EN.pdf",
+    "pages": [
+      {
+        "src": "/about/pages/cv-1.webp",
+        "width": 1980,
+        "height": 2800
+      }
+    ]
+  },
+  "cvZh": {
+    "pdf": "/about/Lin_Zijing_CV_CN.pdf",
+    "pages": [
+      {
+        "src": "/about/pages/cvZh-1.webp",
+        "width": 1980,
+        "height": 2800
+      }
+    ]
+  },
+  "portfolio": {
+    "pdf": "/about/LINZIJING_PORTFOLIO_EN.pdf",
+    "pages": [
+      {
+        "src": "/about/pages/portfolio-01.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-02.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-03.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-04.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-05.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-06.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-07.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-08.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-09.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-10.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-11.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-12.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-13.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-14.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-15.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-16.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-17.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-18.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-19.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-20.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-21.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-22.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-23.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-24.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-25.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-26.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-27.webp",
+        "width": 2160,
+        "height": 1215
+      },
+      {
+        "src": "/about/pages/portfolio-28.webp",
+        "width": 2160,
+        "height": 1215
+      }
+    ]
+  }
+}
