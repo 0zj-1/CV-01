@@ -175,8 +175,21 @@ export default function SelectedWorks({ groups = categories, works, category, na
       flatten();
       x = y = 0; track.scrollIntoView({behavior:'instant'}); measure();
     };
+    // Losing focus or pointer capture can leave a gesture without a pointerup.
+    // Always allow the next primary press to start a fresh interaction.
+    const cancelGesture = () => {
+      pointer = -1;
+      dragged.current = false;
+      cancelAnimationFrame(dragFrame);
+      dragFrame = 0;
+      draw();
+    };
+    const lostCapture = (e: PointerEvent) => {
+      if (e.target === area && pointer === e.pointerId) cancelGesture();
+    };
     const down = (e: PointerEvent) => {
-      if (!e.isPrimary || e.button !== 0 || pointer !== -1) return;
+      if (!e.isPrimary || e.button !== 0) return;
+      if (pointer !== -1) cancelGesture();
       cancelAnimationFrame(frame);
       pointer = e.pointerId;
       dragged.current = false;
@@ -185,18 +198,16 @@ export default function SelectedWorks({ groups = categories, works, category, na
     };
     const move = (e: PointerEvent) => {
       if (pointer !== e.pointerId) return;
+      if (!(e.buttons & 1)) return cancelGesture();
       const dx = e.clientX - pointerX, dy = e.clientY - pointerY;
-      if (!dragged.current && Math.hypot(dx,dy) < 6) return;
+      const threshold = e.pointerType === 'touch' ? 14 : 10;
+      if (!dragged.current && Math.hypot(dx,dy) < threshold) return;
       if (!dragged.current && e.pointerType === 'touch' && !area.hasAttribute('data-free') &&
           !(area.hasAttribute('data-pinned') && (e.target as Element).closest('.atlas-card')) && Math.abs(dy) > Math.abs(dx)) {
         pointer = -1;
         return;
       }
-      if (!dragged.current) {
-        if (!e.buttons) return;
-        area.setPointerCapture(pointer);
-        area.dataset.dragging = '';
-      }
+      if (!dragged.current) area.setPointerCapture(pointer);
       dragged.current = true;
       const dt = Math.max(8, e.timeStamp - last);
       vx = .5 * vx + .5 * dx / dt; vy = .5 * vy + .5 * dy / dt;
@@ -208,7 +219,7 @@ export default function SelectedWorks({ groups = categories, works, category, na
     const up = (e: PointerEvent) => {
       if (pointer !== e.pointerId) return;
       pointer = -1;
-      delete area.dataset.dragging;
+      if (e.type === 'pointercancel') return cancelGesture();
       cancelAnimationFrame(dragFrame);
       dragFrame = 0;
       draw();
@@ -227,6 +238,8 @@ export default function SelectedWorks({ groups = categories, works, category, na
     observer.observe(plane);
     measure();
     area.addEventListener('pointerdown', down);
+    area.addEventListener('lostpointercapture', lostCapture);
+    window.addEventListener('blur', cancelGesture);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
@@ -239,6 +252,8 @@ export default function SelectedWorks({ groups = categories, works, category, na
       window.removeEventListener('scroll', follow);
       cancelAnimationFrame(frame);
       area.removeEventListener('pointerdown', down);
+      area.removeEventListener('lostpointercapture', lostCapture);
+      window.removeEventListener('blur', cancelGesture);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
@@ -285,7 +300,7 @@ export default function SelectedWorks({ groups = categories, works, category, na
           const cover = cardCover(work);
           const image = cover ? imageVariant(cover) : undefined;
           const variant = cardFormat(work);
-          return <Link onClick={navigate} key={i+','+j} href={projectHref(work.slug, category)} prefetch={false} draggable={false}
+          return <a onClick={navigate} key={i+','+j} href={projectHref(work.slug, category)} draggable={false}
             tabIndex={-1} className="atlas-card" data-shape={variant}
             style={{left:(i + dx)*100+'%',top:(j + dy)*100+'%'}}>
             <div style={variant === 'original' ? undefined : {...cropStyle(work), aspectRatio:cardFormats[variant]}}>
@@ -298,7 +313,7 @@ export default function SelectedWorks({ groups = categories, works, category, na
                   }} alt={work.coverAlt}/>}
             </div>
             <span>{work.title}</span>
-          </Link>;
+          </a>;
         })}
       </div>
     </div>}
