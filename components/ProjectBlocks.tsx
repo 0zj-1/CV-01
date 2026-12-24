@@ -6,6 +6,7 @@ import { cropTransform } from '../lib/cover-crop';
 import { mediaKind } from '../lib/media';
 import { useState } from 'react';
 import { imageVariant } from '../lib/image-variants';
+import { MaskContent, MaskHero } from './MaskGame';
 import PdfPages from './PdfPages';
 import videoManifest from '../lib/video-variants.json';
 
@@ -110,14 +111,20 @@ function Block({ block, work, locale, index, preview }: { block: ProjectBlock; w
 }
 
 export default function ProjectBlocks({ original, work, locale, preview }: { original: Project; work: Project; locale: Locale; preview?: BlockPreview }) {
+  const mask = original.slug === "under-the-mask";
+  const blocks = projectBlocks(original);
+  const ordered = mask ? blocks.filter(b => !['title', 'logo', 'city', 'moves', 'chen'].includes(b.id))
+    .concat(blocks.filter(b => b.id === 'chen')) : blocks;
   return <div className="pb-list">
-    {projectBlocks(original).map((block, index) => {
+    {mask && <MaskHero work={work} locale={locale} preview={preview} />}
+    {ordered.map((block, index) => {
+      const themed = mask && (block.type === "embed" || (block.type === "split" && ["chen","frames"].includes(block.id)));
       const width = 'width' in block ? ` pb--${block.width}` : '';
       const size = block.type === 'spacer' ? ` pb-spacer--${block.size}` : '';
       return <div key={block.id} className={`pb pb-${block.type}${width}${size}`} data-block-id={block.id}
         data-selected={preview ? String(preview.selected === block.id) : undefined}
         onClick={preview ? () => preview.onSelect?.(block.id) : undefined}>
-        <Block block={block} work={work} locale={locale} index={index} preview={preview} />
+        {themed ? <MaskContent block={block} work={work} locale={locale} preview={preview} /> : <Block block={block} work={work} locale={locale} index={index} preview={preview} />}
       </div>;
     })}
   </div>;

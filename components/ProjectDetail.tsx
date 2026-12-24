@@ -26,7 +26,7 @@ export default function ProjectDetail({ groups = categories, original, next: ori
   const copy = locale === 'en' ? projectPageCopy : chineseProjectPage;
   const group = groups.find(c => c.slug === category);
   const back = <a onClick={navigate} href={worksHref(category, list) + (category ? '#selected-works' : '')}>{group ? '← ' + (locale === 'en' ? group.en : group.zh) : copy.back}</a>;
-  return <main className={`project-page${preview ? ' is-preview' : ''}`}
+  return <main className={`project-page${work.slug === "under-the-mask" ? " utm" : ""}${preview ? ' is-preview' : ''}`}
     onClickCapture={preview ? event => { if ((event.target as Element).closest('a')) event.preventDefault(); } : undefined}>
     <nav className="project-nav" aria-label={locale === 'en' ? 'Project navigation' : '作品導覽'}>{back}<span>{[work.detail.category, work.detail.year].filter(Boolean).join(' / ')}</span></nav>
     <ProjectBlocks original={original} work={work} locale={locale} preview={preview} />
