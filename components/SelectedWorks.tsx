@@ -178,8 +178,10 @@ export default function SelectedWorks({ groups = categories, works, category, na
     // Losing focus or pointer capture can leave a gesture without a pointerup.
     // Always allow the next primary press to start a fresh interaction.
     const cancelGesture = () => {
+      if (pointer === -1) return;
       pointer = -1;
-      dragged.current = false;
+      // A cancelled press must never activate the link on release.
+      dragged.current = true;
       cancelAnimationFrame(dragFrame);
       dragFrame = 0;
       draw();
@@ -196,12 +198,17 @@ export default function SelectedWorks({ groups = categories, works, category, na
       pointerX = e.clientX; pointerY = e.clientY;
       last = e.timeStamp; vx = vy = 0;
     };
+    // Before dragging, pointerX/Y and last still identify the original press.
+    // A deliberate hold needs less movement than a quick mouse click.
+    const moved = (e: PointerEvent) => {
+      const threshold = e.pointerType === 'touch' ? 14 : (e.timeStamp - last >= 200 ? 2 : 4);
+      return Math.hypot(e.clientX - pointerX, e.clientY - pointerY) >= threshold;
+    };
     const move = (e: PointerEvent) => {
       if (pointer !== e.pointerId) return;
       if (!(e.buttons & 1)) return cancelGesture();
       const dx = e.clientX - pointerX, dy = e.clientY - pointerY;
-      const threshold = e.pointerType === 'touch' ? 14 : 10;
-      if (!dragged.current && Math.hypot(dx,dy) < threshold) return;
+      if (!dragged.current && !moved(e)) return;
       if (!dragged.current && e.pointerType === 'touch' && !area.hasAttribute('data-free') &&
           !(area.hasAttribute('data-pinned') && (e.target as Element).closest('.atlas-card')) && Math.abs(dy) > Math.abs(dx)) {
         pointer = -1;
@@ -218,13 +225,17 @@ export default function SelectedWorks({ groups = categories, works, category, na
     };
     const up = (e: PointerEvent) => {
       if (pointer !== e.pointerId) return;
-      pointer = -1;
       if (e.type === 'pointercancel') return cancelGesture();
+      pointer = -1;
+      // A fast flick can end before its last pointermove is dispatched.
+      if (!dragged.current) {
+        dragged.current = moved(e);
+        return;
+      }
       cancelAnimationFrame(dragFrame);
       dragFrame = 0;
       draw();
-      if (e.type === 'pointerup' && dragged.current && e.timeStamp - last < 80 &&
-          !reduced.matches) {
+      if (e.timeStamp - last < 80 && !reduced.matches) {
         // Bound the coast even after a fast flick or coalesced pointer event.
         const factor = Math.max(1, Math.hypot(vx, vy) / 1.65);
         vx /= factor; vy /= factor;
